@@ -1,15 +1,77 @@
+
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { hygraphClient } from '@/lib/hygraph';
+import { GET_VIDHI_CONTENT } from '@/lib/queries';
 
 /*
-  Palette (swatches only):
-  Transparent Yellow #F5EFC6 · Sceptre Red #4D0E12 · Cerulean Blue #A5BCD6
-  Potting Soil #4A2E27 · Java Brown #231815
+  Palette:
+  Transparent Yellow #F5EFC6
+  Sceptre Red        #4D0E12
+  Cerulean Blue      #A5BCD6
+  Potting Soil       #4A2E27
+  Java Brown         #231815
 */
 
+const FALLBACK_ABOUT =
+  'The Vidhi Pragati National IP Moot Court Competition (IPMC) is organized by National Law University Delhi in collaboration with CIPAM, DPIIT, and CIIPC. Designed as a landmark academic forum, Vidhi Pragati brings together law students from universities across India to engage in advocacy, complex Intellectual Property disputes, and emerging jurisprudence.';
+
+// Type for the Hygraph content
+type AboutContent = {
+  aboutInc?: {
+    content?: string | null;
+  } | null;
+  aboutMoot?: string | null;
+  aboutNlu?: {
+    content?: string | null;
+  } | null;
+};
+
+type HygraphResponse = {
+  vidhiMarketings?: AboutContent[] | null;
+};
+
 export default function AboutPage() {
+  // ---------- HYGRAPH ABOUT CONTENT ----------
+
+  const [aboutFull, setAboutFull] = useState(FALLBACK_ABOUT);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchContent() {
+      try {
+        const data = (await hygraphClient.request(
+          GET_VIDHI_CONTENT
+        )) as HygraphResponse;
+
+        const content = data?.vidhiMarketings?.[0];
+
+        const aboutText =
+          content?.aboutInc?.content ||
+          content?.aboutMoot ||
+          content?.aboutNlu?.content ||
+          '';
+
+        if (isMounted && aboutText.trim()) {
+          setAboutFull(aboutText.trim());
+        }
+      } catch (error) {
+        console.error('Hygraph About Content Fetch Error:', error);
+      }
+    }
+
+    fetchContent();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // ---------- ORGANIZERS ----------
+
   const organizers = [
     {
       name: 'Department for Promotion of Industry and Internal Trade',
@@ -53,6 +115,8 @@ export default function AboutPage() {
     },
   ];
 
+  // ---------- PATRONS AND MOOT DIRECTOR ----------
+
   const people = [
     {
       name: 'Prof.(Dr.) G. S. Bajpai',
@@ -63,7 +127,8 @@ export default function AboutPage() {
     {
       name: 'Shri. Amardeep Singh Bhatia',
       role: 'Patron-in-Chief',
-      detail: 'Secretary, Department for Promotion of Industry and Internal Trade',
+      detail:
+        'Secretary, Department for Promotion of Industry and Internal Trade',
       photo: '/Amardeep%20Singh%20Bhatia.png',
     },
     {
@@ -75,30 +140,49 @@ export default function AboutPage() {
     {
       name: 'Ms. Nishtha Sharma',
       role: 'Moot Director',
-      detail: 'Research and Programme Coordinator, National Law University Delhi',
+      detail:
+        'Research and Programme Coordinator, National Law University Delhi',
       photo: '/Nishtha%20Sharma.JPG',
     },
-    
   ];
 
-    const coordinators = [
-    { name: 'Apurva Tayal', role: 'Student Coordinator', photo: '/apurva-tayal.jpeg' },
-    { name: 'Chaitrali Naik', role: 'Student Coordinator', photo: '/chaitrali-naik.jpeg' },
-    { name: 'Shivank Yadav', role: 'Student Coordinator', photo: '/shivank-yadav.jpeg' },
+  // ---------- STUDENT COORDINATORS ----------
+
+  const coordinators = [
+    {
+      name: 'Apurva Tayal',
+      role: 'Student Coordinator',
+      photo: '/apurva-tayal.jpeg',
+    },
+    {
+      name: 'Chaitrali Naik',
+      role: 'Student Coordinator',
+      photo: '/chaitrali-naik.jpeg',
+    },
+    {
+      name: 'Shivank Yadav',
+      role: 'Student Coordinator',
+      photo: '/shivank-yadav.jpeg',
+    },
   ];
 
-  const ringLight =
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4D0E12]';
+  // ---------- ACCESSIBILITY ----------
+
   const ringDark =
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A5BCD6]';
 
+  // ---------- PAGE ----------
+
   return (
     <div className="min-h-screen bg-[#F5EFC6] font-sans text-[#231815] antialiased selection:bg-[#4D0E12] selection:text-[#F5EFC6]">
+
       {/* ---------- HERO ---------- */}
+
       <header className="relative isolate overflow-hidden bg-[#231815] text-[#F5EFC6]">
         <div className="absolute inset-0 -z-10 bg-linear-to-br from-[#231815] via-[#231815] to-[#4D0E12]" />
 
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-20 pt-32 sm:pb-24 sm:pt-40 md:grid-cols-[1fr_auto] md:gap-16">
+
           <div>
             <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
               About the
@@ -107,7 +191,8 @@ export default function AboutPage() {
             </h1>
           </div>
 
-          {/* Logo sits on a light tile so the artwork stays legible */}
+          {/* Official competition logo */}
+
           <div className="relative order-first h-32 w-32 overflow-hidden rounded-3xl bg-[#F5EFC6] ring-2 ring-[#A5BCD6]/60 sm:h-44 sm:w-44 md:order-0">
             <Image
               src="/vidhi_logo.PNG"
@@ -118,25 +203,25 @@ export default function AboutPage() {
               className="object-contain p-3"
             />
           </div>
+
         </div>
       </header>
 
       {/* ---------- OVERVIEW ---------- */}
-      <section className="mx-auto w-full max-w-3xl px-6 py-24">
 
+      <section className="mx-auto w-full max-w-3xl px-6 py-24">
         <div className="space-y-6 font-serif text-lg leading-[1.85] text-[#231815]/90 sm:text-xl">
-          <p className="text-justify hyphens-auto">
-            The Centre for Innovation, Intellectual Property and Competition as well as IPR Chair at National Law University Delhi in collaboration with Department for Promotion of Industry and Internal Trade (DPIIT), Ministry of Commerce and Industry is extremely proud to announce the much anticipated 2nd edition of its prestigious <strong className="text-[#231815]">Vidhi Pragati: National IP Moot Court Competition</strong>. This competition is designed for participants to increase their advocacy skills, work on contemporary legal issues, and gain comprehensive knowledge of Intellectual Property Laws, its enforcement, and the latest case laws.
-          </p>
-          <p className="text-justify hyphens-auto">
-            The first edition of the competition saw participation from premier law schools throughout the country. In the 2nd edition, this competition continues its mission to provide a premier platform for law students across India to explore cutting-edge questions in intellectual property law. The theme of this edition is <strong className="text-[#4D0E12]">“Trademark and Copyright”</strong>, and the unique moot proposition will invite participants to deliberate over finer concepts of trademark and copyright in the contemporary world.
+          <p className="whitespace-pre-line text-justify hyphens-auto">
+            {aboutFull}
           </p>
         </div>
       </section>
 
       {/* ---------- PATRONS AND MOOT DIRECTOR ---------- */}
+
       <section className="w-full bg-[#A5BCD6] px-6 py-24">
         <div className="mx-auto max-w-6xl space-y-12">
+
           <h2 className="font-serif text-4xl font-bold tracking-tight text-[#231815] sm:text-5xl">
             Patrons and Moot Director
           </h2>
@@ -145,6 +230,7 @@ export default function AboutPage() {
             {people.map((p) => (
               <li key={p.name}>
                 <figure>
+
                   <div className="relative aspect-4/5 w-full overflow-hidden rounded-2xl bg-[#F5EFC6] ring-1 ring-[#231815]/20">
                     <Image
                       src={p.photo}
@@ -154,27 +240,36 @@ export default function AboutPage() {
                       className="object-cover object-top"
                     />
                   </div>
+
                   <figcaption className="mt-4">
-                    <span className="block text-sm font-bold text-[#4D0E12]">{p.role}</span>
+                    <span className="block text-sm font-bold text-[#4D0E12]">
+                      {p.role}
+                    </span>
+
                     <span className="mt-1 block font-serif text-xl font-bold leading-snug text-[#231815]">
                       {p.name}
                     </span>
+
                     {p.detail && (
                       <span className="mt-1 block text-sm leading-snug text-[#231815]/75">
                         {p.detail}
                       </span>
                     )}
                   </figcaption>
+
                 </figure>
               </li>
             ))}
           </ul>
+
         </div>
       </section>
 
-            {/* ---------- STUDENT COORDINATORS ---------- */}
+      {/* ---------- STUDENT COORDINATORS ---------- */}
+
       <section className="w-full bg-[#F5EFC6] px-6 py-24">
         <div className="mx-auto max-w-6xl space-y-12">
+
           <h2 className="font-serif text-4xl font-bold tracking-tight text-[#4D0E12] sm:text-5xl">
             Student Coordinators
           </h2>
@@ -183,6 +278,7 @@ export default function AboutPage() {
             {coordinators.map((c) => (
               <li key={c.name}>
                 <figure>
+
                   <div className="relative aspect-4/5 w-full overflow-hidden rounded-2xl bg-[#A5BCD6] ring-1 ring-[#231815]/20">
                     <Image
                       src={c.photo}
@@ -192,21 +288,26 @@ export default function AboutPage() {
                       className="object-cover object-top"
                     />
                   </div>
+
                   <figcaption className="mt-4">
-                    <span className="mt-1 block font-serif text-xl font-bold leading-snug text-[#231815]">
+                    <span className="block font-serif text-xl font-bold leading-snug text-[#231815]">
                       {c.name}
                     </span>
                   </figcaption>
+
                 </figure>
               </li>
             ))}
           </ul>
+
         </div>
       </section>
 
       {/* ---------- ORGANIZERS ---------- */}
+
       <section className="w-full bg-[#231815] px-6 py-24 text-[#F5EFC6]">
         <div className="mx-auto max-w-5xl space-y-14">
+
           <h2 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
             About the Organizers
           </h2>
@@ -217,6 +318,7 @@ export default function AboutPage() {
                 key={org.name}
                 className="grid gap-6 py-10 md:grid-cols-[170px_1fr] md:gap-12 md:py-12"
               >
+
                 <div className="flex h-24 w-40 items-center justify-center self-start rounded-2xl bg-[#F5EFC6] p-3">
                   <Image
                     src={org.logo}
@@ -228,8 +330,9 @@ export default function AboutPage() {
                 </div>
 
                 <div className="space-y-4">
+
                   <div>
-                    <h3 className="font-serif text-xl text-[#A5BCD6] font-bold leading-snug sm:text-2xl">
+                    <h3 className="font-serif text-xl font-bold leading-snug text-[#A5BCD6] sm:text-2xl">
                       {org.name}
                     </h3>
                   </div>
@@ -245,6 +348,7 @@ export default function AboutPage() {
                     className={`group inline-flex items-center gap-2 text-sm font-semibold text-[#A5BCD6] transition-colors hover:text-[#F5EFC6] ${ringDark}`}
                   >
                     Visit website
+
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 20 20"
@@ -258,12 +362,16 @@ export default function AboutPage() {
                       <path d="M4 10h12m0 0l-4-4m4 4l-4 4" />
                     </svg>
                   </a>
+
                 </div>
+
               </li>
             ))}
           </ul>
+
         </div>
       </section>
+
     </div>
   );
 }
