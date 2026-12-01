@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { readSession } from '@/lib/session';
 import { isSlot, extOf, baseOf, expectedBase, recKey, redis, teamFolder, getDrive, withRetry, type Rec } from '@/lib/memorial';
+import { notifyMemorial } from '@/lib/memorial-notify';
 
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const FIELDS = 'id,name,size,createdTime,parents,appProperties';
@@ -81,6 +82,10 @@ export async function POST(req: Request) {
       suspect,
     };
     await r.set(key, done); // no expiry: this is the permanent record
+
+    // Sheet row + email. Has its own try/catch, so it never breaks the student's success response.
+    await notifyMemorial(code, slot);
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('Memorial complete failed:', err);
